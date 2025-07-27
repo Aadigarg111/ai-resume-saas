@@ -1,4 +1,5 @@
 from flask import Blueprint, request, jsonify, send_file
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from src.models.resume import Resume
 from src.models.profile import Profile
 from src.services.ai_service import ai_service
@@ -9,9 +10,10 @@ from datetime import datetime
 resume_bp = Blueprint("resume", __name__)
 
 @resume_bp.route("/", methods=["GET"])
+@jwt_required()
 def get_resumes():
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         resumes = Resume.find_by_user_id(current_user_id)
         
         return jsonify({
@@ -22,9 +24,10 @@ def get_resumes():
         return jsonify({"error": f"Failed to get resumes: {str(e)}"}), 500
 
 @resume_bp.route("/latest", methods=["GET"])
+@jwt_required()
 def get_latest_resume():
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         resume = Resume.find_latest_by_user_id(current_user_id)
         
         if not resume:
@@ -38,9 +41,10 @@ def get_latest_resume():
         return jsonify({"error": f"Failed to get latest resume: {str(e)}"}), 500
 
 @resume_bp.route("/generate", methods=["POST"])
+@jwt_required()
 def generate_resume():
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         
         # Get user profile
         profile = Profile.find_by_user_id(current_user_id)
@@ -110,9 +114,10 @@ def generate_resume():
         return jsonify({"error": f"Failed to generate resume: {str(e)}"}), 500
 
 @resume_bp.route("/<resume_id>", methods=["GET"])
+@jwt_required()
 def get_resume(resume_id):
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         resume = Resume.find_by_id(resume_id)
         
         if not resume:
@@ -130,9 +135,10 @@ def get_resume(resume_id):
         return jsonify({"error": f"Failed to get resume: {str(e)}"}), 500
 
 @resume_bp.route("/<resume_id>/download", methods=["GET"])
+@jwt_required()
 def download_resume(resume_id):
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         resume = Resume.find_by_id(resume_id)
         
         if not resume:
@@ -159,9 +165,10 @@ def download_resume(resume_id):
         return jsonify({"error": f"Failed to download resume: {str(e)}"}), 500
 
 @resume_bp.route("/<resume_id>/expertise", methods=["GET"])
+@jwt_required()
 def get_expertise_report(resume_id):
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         resume = Resume.find_by_id(resume_id)
         
         if not resume:
