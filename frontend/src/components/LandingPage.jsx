@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
@@ -16,6 +17,9 @@ import {
 } from 'lucide-react';
 
 const LandingPage = () => {
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  
   const features = [
     {
       icon: <Brain className="h-8 w-8" />,
@@ -68,11 +72,26 @@ const LandingPage = () => {
               <span className="text-2xl font-bold gradient-text">ResumeAI</span>
             </div>
             <div className="flex items-center space-x-4">
-              <Link to="/dashboard">
-                <Button className="gradient-primary hover-lift">
-                  Get Started
-                </Button>
-              </Link>
+              {isAuthenticated() ? (
+                <Link to="/dashboard">
+                  <Button className="gradient-primary hover-lift">
+                    Dashboard
+                  </Button>
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login">
+                    <Button variant="ghost" className="hover-lift">
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link to="/register">
+                    <Button className="gradient-primary hover-lift">
+                      Get Started
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -93,12 +112,21 @@ const LandingPage = () => {
             and generates a professional resume with detailed expertise insights.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link to="/dashboard">
-              <Button size="lg" className="gradient-primary hover-lift glow-primary text-lg px-8 py-4">
-                <Rocket className="mr-2 h-5 w-5" />
-                Start Building Now
-              </Button>
-            </Link>
+            {isAuthenticated() ? (
+              <Link to="/dashboard">
+                <Button size="lg" className="gradient-primary hover-lift glow-primary text-lg px-8 py-4">
+                  <Rocket className="mr-2 h-5 w-5" />
+                  Go to Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/register">
+                <Button size="lg" className="gradient-primary hover-lift glow-primary text-lg px-8 py-4">
+                  <Rocket className="mr-2 h-5 w-5" />
+                  Start Building Now
+                </Button>
+              </Link>
+            )}
             <Button variant="outline" size="lg" className="text-lg px-8 py-4 border-primary/50 hover:border-primary">
               <FileText className="mr-2 h-5 w-5" />
               View Sample Resume

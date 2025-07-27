@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -25,9 +26,10 @@ import {
 } from 'lucide-react';
 
 // Configure axios base URL
-axios.defaults.baseURL = 'https://ai-resume-saas.onrender.com';
+axios.defaults.baseURL = 'http://localhost:5000';
 
 const ResumeViewer = () => {
+  const { getAuthHeaders } = useAuth();
   const { id } = useParams();
   const navigate = useNavigate();
   const [resume, setResume] = useState(null);
@@ -40,7 +42,9 @@ const ResumeViewer = () => {
 
   const fetchResume = async () => {
     try {
-      const response = await axios.get(`/api/resume/${id}`);
+              const response = await axios.get(`/api/resume/${id}`, {
+          headers: getAuthHeaders()
+        });
       setResume(response.data.resume);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to load resume');
@@ -52,7 +56,8 @@ const ResumeViewer = () => {
   const handleDownload = async () => {
     try {
       const response = await axios.get(`/api/resume/${id}/download`, {
-        responseType: 'blob'
+        responseType: 'blob',
+        headers: getAuthHeaders()
       });
       
       const blob = new Blob([response.data], { type: 'application/pdf' });
