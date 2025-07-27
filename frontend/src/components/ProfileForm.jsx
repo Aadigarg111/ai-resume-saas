@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,9 +25,10 @@ import {
 } from 'lucide-react';
 
 // Configure axios base URL
-axios.defaults.baseURL = 'https://ai-resume-saas.onrender.com';
+axios.defaults.baseURL = 'http://localhost:5000';
 
 const ProfileForm = () => {
+  const { user, logout, getAuthHeaders } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -48,7 +50,9 @@ const ProfileForm = () => {
 
   const fetchProfile = async () => {
     try {
-      const response = await axios.get('/api/profile');
+              const response = await axios.get('/api/profile', {
+          headers: getAuthHeaders()
+        });
       const profile = response.data.profile;
       
       setFormData({
@@ -152,7 +156,9 @@ const ProfileForm = () => {
         education: formData.education.filter(edu => edu.institution.trim() || edu.degree.trim())
       };
 
-      await axios.post('/api/profile', cleanData);
+              await axios.post('/api/profile', cleanData, {
+          headers: getAuthHeaders()
+        });
       setSuccess('Profile saved successfully!');
       
       setTimeout(() => {

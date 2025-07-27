@@ -6,7 +6,7 @@ from typing import Dict, List, Any
 import os
 
 # Configure Gemini API
-GEMINI_API_KEY = "AIzaSyDmlVE0m_eesKqQexv0K7T2OKG9PEn8KeU"
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'AIzaSyDmlVE0m_eesKqQexv0K7T2OKG9PEn8KeU')
 genai.configure(api_key=GEMINI_API_KEY)
 
 class AIAnalysisService:

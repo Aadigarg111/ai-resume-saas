@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -22,9 +23,10 @@ import {
 } from 'lucide-react';
 
 // Configure axios base URL
-axios.defaults.baseURL = 'https://ai-resume-saas.onrender.com';
+axios.defaults.baseURL = 'http://localhost:5000';
 
 const Dashboard = () => {
+  const { user, logout, getAuthHeaders } = useAuth();
   const [profile, setProfile] = useState(null);
   const [resumes, setResumes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,7 +44,9 @@ const Dashboard = () => {
       
       // Fetch profile
       try {
-        const profileResponse = await axios.get('/api/profile');
+        const profileResponse = await axios.get('/api/profile', {
+          headers: getAuthHeaders()
+        });
         setProfile(profileResponse.data.profile);
       } catch (err) {
         if (err.response?.status !== 404) {
@@ -52,7 +56,9 @@ const Dashboard = () => {
 
       // Fetch resumes
       try {
-        const resumesResponse = await axios.get('/api/resume');
+        const resumesResponse = await axios.get('/api/resume', {
+          headers: getAuthHeaders()
+        });
         setResumes(resumesResponse.data.resumes);
       } catch (err) {
         console.error('Error fetching resumes:', err);
@@ -74,7 +80,9 @@ const Dashboard = () => {
       setGenerating(true);
       setError('');
       
-      const response = await axios.post('/api/resume/generate');
+      const response = await axios.post('/api/resume/generate', {}, {
+        headers: getAuthHeaders()
+      });
       
       // Refresh resumes list
       await fetchData();
@@ -117,12 +125,25 @@ const Dashboard = () => {
               <span className="text-2xl font-bold gradient-text">ResumeAI</span>
             </div>
             <div className="flex items-center space-x-4">
+              <span className="text-sm text-muted-foreground">
+                Welcome, {user?.username}
+              </span>
               <Link to="/">
                 <Button variant="ghost" className="text-foreground hover:text-primary">
                   <Home className="mr-2 h-4 w-4" />
                   Home
                 </Button>
               </Link>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  logout();
+                  navigate('/');
+                }}
+                className="text-foreground hover:text-primary"
+              >
+                Logout
+              </Button>
             </div>
           </div>
         </div>

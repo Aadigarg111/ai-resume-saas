@@ -1,4 +1,5 @@
 from flask import Blueprint, request, jsonify
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from src.models.profile import Profile
 import re
 
@@ -12,11 +13,10 @@ def validate_url(url):
     return re.match(pattern, url) is not None
 
 @profile_bp.route("/", methods=["GET"])
+@jwt_required()
 def get_profile():
     try:
-        # For now, we'll use a fixed user ID or a placeholder
-        # In a real application, you might use a session or a default user
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         profile = Profile.find_by_user_id(current_user_id)
         
         if not profile:
@@ -30,9 +30,10 @@ def get_profile():
         return jsonify({"error": f"Failed to get profile: {str(e)}"}), 500
 
 @profile_bp.route("/", methods=["POST"])
+@jwt_required()
 def create_or_update_profile():
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         data = request.get_json()
         
         if not data:
@@ -91,9 +92,10 @@ def create_or_update_profile():
         return jsonify({"error": f"Failed to save profile: {str(e)}"}), 500
 
 @profile_bp.route("/skills", methods=["POST"])
+@jwt_required()
 def add_skill():
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         data = request.get_json()
         
         if not data or "skill" not in data:
@@ -120,9 +122,10 @@ def add_skill():
         return jsonify({"error": f"Failed to add skill: {str(e)}"}), 500
 
 @profile_bp.route("/experience", methods=["POST"])
+@jwt_required()
 def add_experience():
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         data = request.get_json()
         
         required_fields = ["company", "position", "duration"]
@@ -152,9 +155,10 @@ def add_experience():
         return jsonify({"error": f"Failed to add experience: {str(e)}"}), 500
 
 @profile_bp.route("/education", methods=["POST"])
+@jwt_required()
 def add_education():
     try:
-        current_user_id = "default_user"
+        current_user_id = get_jwt_identity()
         data = request.get_json()
         
         required_fields = ["institution", "degree", "year"]
