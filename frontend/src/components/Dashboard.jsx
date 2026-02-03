@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import axios from 'axios';
+import { generateResume, getProfile, getResumes } from '@/lib/localData';
 import { 
   Sparkles, 
   User, 
@@ -13,16 +13,12 @@ import {
   Github, 
   Linkedin, 
   ExternalLink,
-  Download,
   Eye,
   Loader2,
   Brain,
   Calendar,
   Home
 } from 'lucide-react';
-
-// Configure axios base URL
-axios.defaults.baseURL = 'https://ai-resume-saas.onrender.com';
 
 const Dashboard = () => {
   const [profile, setProfile] = useState(null);
@@ -36,27 +32,15 @@ const Dashboard = () => {
     fetchData();
   }, []);
 
-  const fetchData = async () => {
+  const fetchData = () => {
     try {
       setLoading(true);
-      
-      // Fetch profile
-      try {
-        const profileResponse = await axios.get('/api/profile');
-        setProfile(profileResponse.data.profile);
-      } catch (err) {
-        if (err.response?.status !== 404) {
-          console.error('Error fetching profile:', err);
-        }
-      }
 
-      // Fetch resumes
-      try {
-        const resumesResponse = await axios.get('/api/resume');
-        setResumes(resumesResponse.data.resumes);
-      } catch (err) {
-        console.error('Error fetching resumes:', err);
-      }
+      const storedProfile = getProfile();
+      const storedResumes = getResumes();
+
+      setProfile(storedProfile);
+      setResumes(storedResumes);
     } catch (err) {
       setError('Failed to load dashboard data');
     } finally {
@@ -64,7 +48,7 @@ const Dashboard = () => {
     }
   };
 
-  const handleGenerateResume = async () => {
+  const handleGenerateResume = () => {
     if (!profile) {
       setError('Please create a profile first');
       return;
@@ -73,15 +57,15 @@ const Dashboard = () => {
     try {
       setGenerating(true);
       setError('');
-      
-      const response = await axios.post('/api/resume/generate');
-      
+
+      generateResume(profile);
+
       // Refresh resumes list
-      await fetchData();
-      
+      fetchData();
+
       setError('');
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to generate resume');
+      setError('Failed to generate resume');
     } finally {
       setGenerating(false);
     }
@@ -270,12 +254,6 @@ const Dashboard = () => {
                                   View
                                 </Button>
                               </Link>
-                              {resume.pdf_path && (
-                                <Button variant="outline" size="sm">
-                                  <Download className="mr-1 h-3 w-3" />
-                                  Download
-                                </Button>
-                              )}
                             </div>
                           </div>
                         </CardContent>
@@ -342,4 +320,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-
