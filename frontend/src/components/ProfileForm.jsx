@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import axios from 'axios';
+import { getProfile, saveProfile } from '@/lib/localData';
 import {
   Sparkles,
   ArrowLeft,
@@ -22,9 +22,6 @@ import {
   Code,
   Home
 } from 'lucide-react';
-
-// Configure axios base URL
-axios.defaults.baseURL = 'https://ai-resume-saas.onrender.com';
 
 const ProfileForm = () => {
   const navigate = useNavigate();
@@ -46,26 +43,25 @@ const ProfileForm = () => {
     fetchProfile();
   }, []);
 
-  const fetchProfile = async () => {
-    try {
-      const response = await axios.get('/api/profile');
-      const profile = response.data.profile;
-      
+  const fetchProfile = () => {
+    const profile = getProfile();
+
+    if (profile) {
       setFormData({
         github_url: profile.github_url || '',
         linkedin_url: profile.linkedin_url || '',
         project_links: profile.project_links?.length ? profile.project_links : [''],
         skills: profile.skills?.length ? profile.skills : [''],
-        experience: profile.experience?.length ? profile.experience : [{ company: '', position: '', duration: '', description: '' }],
-        education: profile.education?.length ? profile.education : [{ institution: '', degree: '', year: '', gpa: '' }]
+        experience: profile.experience?.length
+          ? profile.experience
+          : [{ company: '', position: '', duration: '', description: '' }],
+        education: profile.education?.length
+          ? profile.education
+          : [{ institution: '', degree: '', year: '', gpa: '' }]
       });
-    } catch (err) {
-      if (err.response?.status !== 404) {
-        setError('Failed to load profile');
-      }
-    } finally {
-      setLoading(false);
     }
+
+    setLoading(false);
   };
 
   const handleInputChange = (field, value) => {
@@ -129,7 +125,7 @@ const ProfileForm = () => {
     return null;
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setSaving(true);
     setError('');
@@ -142,27 +138,23 @@ const ProfileForm = () => {
       return;
     }
 
-    try {
-      // Clean up data before sending
-      const cleanData = {
-        ...formData,
-        project_links: formData.project_links.filter(link => link.trim()),
-        skills: formData.skills.filter(skill => skill.trim()),
-        experience: formData.experience.filter(exp => exp.company.trim() || exp.position.trim()),
-        education: formData.education.filter(edu => edu.institution.trim() || edu.degree.trim())
-      };
+    // Clean up data before sending
+    const cleanData = {
+      ...formData,
+      project_links: formData.project_links.filter(link => link.trim()),
+      skills: formData.skills.filter(skill => skill.trim()),
+      experience: formData.experience.filter(exp => exp.company.trim() || exp.position.trim()),
+      education: formData.education.filter(edu => edu.institution.trim() || edu.degree.trim())
+    };
 
-      await axios.post('/api/profile', cleanData);
-      setSuccess('Profile saved successfully!');
-      
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 1500);
-    } catch (err) {
-      setError(err.response?.data?.error || 'Failed to save profile');
-    } finally {
-      setSaving(false);
-    }
+    saveProfile(cleanData);
+    setSuccess('Profile saved successfully!');
+
+    setTimeout(() => {
+      navigate('/dashboard');
+    }, 1500);
+
+    setSaving(false);
   };
 
   if (loading) {
@@ -509,4 +501,3 @@ const ProfileForm = () => {
 };
 
 export default ProfileForm;
-

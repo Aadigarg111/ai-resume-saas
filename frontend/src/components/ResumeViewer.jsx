@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
-import axios from 'axios';
+import { getResumeById } from '@/lib/localData';
 import { 
   Sparkles, 
   ArrowLeft, 
@@ -24,9 +24,6 @@ import {
   Home
 } from 'lucide-react';
 
-// Configure axios base URL
-axios.defaults.baseURL = 'https://ai-resume-saas.onrender.com';
-
 const ResumeViewer = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -38,35 +35,31 @@ const ResumeViewer = () => {
     fetchResume();
   }, [id]);
 
-  const fetchResume = async () => {
-    try {
-      const response = await axios.get(`/api/resume/${id}`);
-      setResume(response.data.resume);
-    } catch (err) {
-      setError(err.response?.data?.error || 'Failed to load resume');
-    } finally {
+  const fetchResume = () => {
+    const storedResume = getResumeById(id);
+    if (!storedResume) {
+      setError('Resume not found. Generate a resume from the dashboard first.');
       setLoading(false);
+      return;
     }
+
+    setResume(storedResume);
+    setLoading(false);
   };
 
-  const handleDownload = async () => {
-    try {
-      const response = await axios.get(`/api/resume/${id}/download`, {
-        responseType: 'blob'
-      });
-      
-      const blob = new Blob([response.data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `resume_${id.slice(-6)}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('Download failed:', err);
+  const handleDownload = () => {
+    if (!resume?.content) {
+      return;
     }
+    const blob = new Blob([resume.content], { type: 'text/html' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `resume_${id.slice(-6)}.html`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
   };
 
   const formatDate = (dateString) => {
@@ -159,10 +152,10 @@ const ResumeViewer = () => {
             </p>
           </div>
           <div className="flex space-x-4">
-            {resume.pdf_path && (
+            {resume.content && (
               <Button onClick={handleDownload} className="gradient-primary hover-lift">
                 <Download className="mr-2 h-4 w-4" />
-                Download PDF
+                Download Resume
               </Button>
             )}
           </div>
@@ -320,4 +313,3 @@ const ResumeViewer = () => {
 };
 
 export default ResumeViewer;
-
